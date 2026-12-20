@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VELORA - AI Fashion & Wardrobe App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        velora: {
+                            50: '#faf9f7',
+                            100: '#f3f0ec',
+                            200: '#e6e0d6',
+                            800: '#262320',
+                            900: '#181614',
+                            accent: '#c87d55',
+                            accentLight: '#f5ebe4'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar hiding for clean mobile UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle animations */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 0.4; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2s infinite ease-in-out;
+        }
+        @keyframes scan-line {
+            0% { top: 0%; }
+            50% { top: 94%; }
+            100% { top: 0%; }
+        }
+        .scan-effect {
+            animation: scan-line 2s infinite linear;
+        }
+    </style>
+</head>
+<body class="bg-stone-900 text-velora-900 flex items-center justify-center min-h-screen p-0 sm:p-4 font-sans antialiased selection:bg-velora-accent selection:text-white">
+
+    <!-- Mobile Device Mockup Container -->
+    <div class="w-full sm:w-[400px] h-[100dvh] sm:h-[820px] bg-velora-50 sm:rounded-[40px] sm:border-[8px] sm:border-stone-800 shadow-2xl overflow-hidden flex flex-col relative">
+        
+        <!-- Status Bar Mockup (Visible on Desktop Preview) -->
+        <div class="hidden sm:flex justify-between items-center px-6 pt-3 pb-1 text-xs font-semibold text-velora-900 bg-velora-50 z-20">
+            <span>09:41</span>
+            <div class="w-24 h-5 bg-stone-800 rounded-full"></div>
+            <div class="flex items-center gap-1.5">
+                <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+                <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                <i data-lucide="battery-full" class="w-4 h-4"></i>
+            </div>
+        </div>
+
+        <!-- Global Toast Notification (Replaces alert) -->
+        <div id="toast" class="fixed sm:absolute top-14 left-1/2 -translate-x-1/2 bg-velora-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none translate-y-[-10px] w-max max-w-[90%]">
+            <i data-lucide="sparkles" class="w-4 h-4 text-velora-accent shrink-0"></i>
+            <span id="toast-message">Notifikasi VELORA</span>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- HALAMAN LOGIN WAJIB (AUTH SCREEN)          -->
+        <!-- ========================================== -->
+        <div id="auth-screen" class="absolute inset-0 bg-velora-50 z-50 flex flex-col justify-between p-6 overflow-y-auto no-scrollbar">
+            <div class="pt-10 sm:pt-8">
+                <div class="inline-flex items-center gap-1.5 bg-velora-accentLight text-velora-accent text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-4">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Fashion & Wardrobe
+                </div>
+                <h1 class="font-serif text-4xl font-bold text-velora-900 tracking-tight">VELORA</h1>
+                <p class="text-sm text-stone-500 mt-2 leading-relaxed">Masuk untuk mengelola lemari digital dan mendapatkan rekomendasi outfit AI harianmu.</p>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)" class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-sm space-y-4 my-6">
+                <div>
+                    <label class="block text-[11px] font-semibold text-stone-600 mb-1.5">Nama Lengkap</label>
+                    <input id="login-name" type="text" placeholder="Contoh: Alya Putri" value="Alya Putri" class="w-full bg-velora-50 border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-velora-accent">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-stone-600 mb-1.5">Email</label>
+                    <input id="login-email" type="email" required placeholder="nama@email.com" value="alya.putri@velora.id" class="w-full bg-velora-50 border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-velora-accent">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-stone-600 mb-1.5">Kata Sandi</label>
+                    <input id="login-password" type="password" required placeholder="Minimal 6 karakter" value="••••••••" class="w-full bg-velora-50 border border-stone-200 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-velora-accent">
+                </div>
+                <button type="submit" class="w-full bg-velora-900 hover:bg-velora-800 text-white font-semibold text-xs py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition">
+                    <span>Masuk ke VELORA</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 text-velora-accent"></i>
+                </button>
+            </form>
+
+            <div class="text-center pb-4">
+                <p class="text-[11px] text-stone-400">Dengan masuk, kamu menyetujui Kebijakan Privasi & Ketentuan Layanan VELORA.</p>
+            </div>
+        </div>
+
+        <!-- Main Scrollable Content Area -->
+        <main id="app-content" class="flex-1 overflow-y-auto no-scrollbar pb-24 relative">
+            
+            <!-- ========================================== -->
+            <!-- HALAMAN 1: BERANDA (HOME)                  -->
+            <!-- ========================================== -->
+            <section id="page-beranda" class="page-section block">
+                <!-- Header -->
+                <header class="px-5 pt-4 pb-3 flex justify-between items-center sticky top-0 bg-velora-50/90 backdrop-blur-md z-10">
+                    <div>
+                        <p id="home-greeting" class="text-xs text-stone-500 font-medium">Selamat Pagi, Alya ✨</p>
+                        <h1 class="font-serif text-2xl font-bold tracking-tight text-velora-900">VELORA</h1>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="showToast('Cuaca Medan: 31°C Cerah. Cocok untuk bahan katun!')" class="flex items-center gap-1 bg-white border border-stone-200 px-2.5 py-1.5 rounded-full text-xs font-medium shadow-sm active:scale-95 transition">
+                            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i>
+                            <span>31°C</span>
+                        </button>
+                        <button onclick="showToast('Belum ada notifikasi baru')" class="p-2 bg-white border border-stone-200 rounded-full shadow-sm relative active:scale-95 transition">
+                            <i data-lucide="bell" class="w-4 h-4 text-velora-800"></i>
+                            <span class="w-2 h-2 bg-velora-accent rounded-full absolute top-1.5 right-1.5"></span>
+                        </button>
+                        <button onclick="switchTab('profil')" class="w-8 h-8 rounded-full bg-velora-900 text-velora-accent border border-stone-200 shadow-sm flex items-center justify-center active:scale-95 transition" title="Profil Pengguna">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- AI Daily Outfit Hero Card -->
+                <div class="px-5 mt-2">
+                    <div class="bg-velora-900 text-white rounded-3xl p-5 relative overflow-hidden shadow-lg">
+                        <div class="absolute -right-8 -top-8 w-36 h-36 bg-velora-accent/30 rounded-full blur-2xl"></div>
+                        <div class="flex justify-between items-start relative z-10">
+                            <div>
+                                <span class="inline-flex items-center gap-1 bg-white/15 backdrop-blur-sm text-velora-accentLight text-[10px] font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                                    <i data-lucide="sparkles" class="w-3 h-3 text-velora-accent"></i> AI Stylist Hari Ini
+                                </span>
+                                <h2 class="font-serif text-xl font-semibold mt-2 leading-snug">Smart ootd<br>Kemana Pun Percaya Diri</h2>
+                                <p class="text-xs text-stone-300 mt-1">Dipadukan dari lemarimu</p>
+                            </div>
+                            <div class="bg-white/10 p-2 rounded-2xl backdrop-blur-sm text-center">
+                                <span class="block text-lg font-bold text-velora-accent">96%</span>
+                                <span class="text-[10px] text-stone-300">Match</span>
+                            </div>
+                        </div>
+
+                        <!-- Mini Preview of Matched Items -->
+                        <div class="grid grid-cols-3 gap-2.5 mt-4 relative z-10">
+                            <div class="bg-white/10 rounded-2xl p-2 backdrop-blur-sm border border-white/10">
+                                <img src="https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=200&q=80" onerror="this.src='https://placehold.co/150x150/262320/ffffff?text=Kemeja'" alt="Kemeja Linen" class="w-full h-16 object-cover rounded-xl mb-1.5">
+                                <p class="text-[10px] font-medium truncate">Kemeja Linen</p>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-2 backdrop-blur-sm border border-white/10">
+                                <img src="https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=200&q=80" onerror="this.src='https://placehold.co/150x150/262320/ffffff?text=Celana'" alt="Celana Kulot" class="w-full h-16 object-cover rounded-xl mb-1.5">
+                                <p class="text-[10px] font-medium truncate">Kulot Krem</p>
+                            </div>
+                            <div class="bg-white/10 rounded-2xl p-2 backdrop-blur-sm border border-white/10">
+                                <img src="https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=200&q=80" onerror="this.src='https://placehold.co/150x150/262320/ffffff?text=Sepatu'" alt="Loafers" class="w-full h-16 object-cover rounded-xl mb-1.5">
+                                <p class="text-[10px] font-medium truncate">Mules Coklat</p>
+                            </div>
+                        </div>
+
+                        <button onclick="switchTab('mixmatch')" class="w-full mt-4 bg-velora-accent hover:bg-velora-accent/90 text-white font-semibold text-xs py-3 rounded-2xl flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                            <span>Coba Kombinasi Lain di AI Studio</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Upload Action Banner -->
+                <div class="px-5 mt-5">
+                    <div onclick="openUploadModal()" class="bg-velora-accentLight border border-velora-accent/30 rounded-2xl p-3.5 flex items-center justify-between cursor-pointer active:scale-[0.99] transition">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-velora-accent text-white flex items-center justify-center shrink-0 shadow-sm">
+                                <i data-lucide="camera" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-bold text-velora-900">Foto & Unggah Pakaian Baru</h3>
+                                <p class="text-xs text-stone-600">AI otomatis menghapus background & melabeli</p>
+                            </div>
+                        </div>
+                        <i data-lucide="plus-circle" class="w-5 h-5 text-velora-accent"></i>
+                    </div>
+                </div>
+
+                <!-- Wardrobe Stats Summary -->
+                <div class="px-5 mt-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-sm text-velora-900">Ringkasan Lemari Digital</h3>
+                        <button onclick="switchTab('lemari')" class="text-xs font-semibold text-velora-accent">Lihat Semua</button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="bg-white p-3.5 rounded-2xl border border-stone-100 shadow-sm text-center">
+                            <span class="text-xl font-bold text-velora-900" id="home-total-items">9</span>
+                            <p class="text-[11px] text-stone-500 mt-0.5">Total Item</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-2xl border border-stone-100 shadow-sm text-center">
+                            <span class="text-xl font-bold text-velora-accent">28</span>
+                            <p class="text-[11px] text-stone-500 mt-0.5">Ide Outfit AI</p>
+                        </div>
+                        <div class="bg-white p-3.5 rounded-2xl border border-stone-100 shadow-sm text-center">
+                            <span class="text-xl font-bold text-emerald-600">78%</span>
+                            <p class="text-[11px] text-stone-500 mt-0.5">Terpakai</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mitra Fashion Highlight -->
+                <div class="px-5 mt-6">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-sm text-velora-900">Rekomendasi Mitra untuk Lemarimu</h3>
+                        <button onclick="switchTab('mitra')" class="text-xs font-semibold text-velora-accent">Toko Mitra</button>
+                    </div>
+                    <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                        <!-- Card 1 -->
+                        <div onclick="switchTab('mitra')" class="min-w-[200px] bg-white rounded-2xl p-2.5 border border-stone-100 shadow-sm cursor-pointer">
+                            <div class="relative">
+                                <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x160/f3f0ec/181614?text=Blazer'" class="w-full h-28 object-cover rounded-xl" alt="Blazer">
+                                <span class="absolute top-2 left-2 bg-velora-900/80 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded-full">Cocok dgn Kulotmu</span>
+                            </div>
+                            <p class="text-[10px] text-stone-400 font-semibold mt-2 uppercase">ZARA OFFICIAL</p>
+                            <h4 class="text-xs font-bold text-velora-900 truncate">Structured Linen Blazer</h4>
+                            <p class="text-xs font-bold text-velora-accent mt-1">Rp 699.000</p>
+                        </div>
+                        <!-- Card 2 -->
+                        <div onclick="switchTab('mitra')" class="min-w-[200px] bg-white rounded-2xl p-2.5 border border-stone-100 shadow-sm cursor-pointer">
+                            <div class="relative">
+                                <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x160/f3f0ec/181614?text=Tas'" class="w-full h-28 object-cover rounded-xl" alt="Tas">
+                                <span class="absolute top-2 left-2 bg-velora-900/80 backdrop-blur-sm text-white text-[10px] px-2 py-0.5 rounded-full">Pelengkap Outfit</span>
+                            </div>
+                            <p class="text-[10px] text-stone-400 font-semibold mt-2 uppercase">CHARLES & KEITH</p>
+                            <h4 class="text-xs font-bold text-velora-900 truncate">Classic Saddle Crossbody</h4>
+                            <p class="text-xs font-bold text-velora-accent mt-1">Rp 849.000</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- HALAMAN 2: LEMARI (DIGITAL WARDROBE)       -->
+            <!-- ========================================== -->
+            <section id="page-lemari" class="page-section hidden">
+                <header class="px-5 pt-4 pb-3 sticky top-0 bg-velora-50/90 backdrop-blur-md z-10">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h1 class="font-serif text-2xl font-bold text-velora-900">Lemari Saya</h1>
+                            <p class="text-xs text-stone-500">Koleksi pakaian yang telah dipindai AI</p>
+                        </div>
+                        <button onclick="openUploadModal()" class="bg-velora-900 text-white px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-md active:scale-95 transition">
+                            <i data-lucide="camera" class="w-3.5 h-3.5 text-velora-accent"></i>
+                            <span>Unggah Foto</span>
+                        </button>
+                    </div>
+
+                    <!-- Category Filter Pills -->
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar mt-4 pb-1" id="wardrobe-filters">
+                        <button onclick="filterWardrobe('semua')" data-cat="semua" class="filter-btn active bg-velora-900 text-white px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition">Semua (<span id="count-semua">9</span>)</button>
+                        <button onclick="filterWardrobe('atasan')" data-cat="atasan" class="filter-btn bg-white text-stone-600 border border-stone-200 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition">Atasan</button>
+                        <button onclick="filterWardrobe('bawahan')" data-cat="bawahan" class="filter-btn bg-white text-stone-600 border border-stone-200 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition">Bawahan</button>
+                        <button onclick="filterWardrobe('sepatu')" data-cat="sepatu" class="filter-btn bg-white text-stone-600 border border-stone-200 px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition">Sepatu</button>
+                    </div>
+                </header>
+
+                <!-- Wardrobe Grid -->
+                <div id="wardrobe-grid" class="px-5 mt-2 grid grid-cols-2 gap-3.5">
+                    <!-- Populated via JavaScript -->
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- HALAMAN 3: AI MIX & MATCH PAKAIAN          -->
+            <!-- ========================================== -->
+            <section id="page-mixmatch" class="page-section hidden">
+                <header class="px-5 pt-4 pb-3 sticky top-0 bg-velora-50/90 backdrop-blur-md z-10">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <div class="flex items-center gap-1.5">
+                                <h1 class="font-serif text-2xl font-bold text-velora-900">AI Mix & Match</h1>
+                                <span class="bg-velora-accent/15 text-velora-accent text-[10px] font-bold px-2 py-0.5 rounded-full">BETA</span>
+                            </div>
+                            <p class="text-xs text-stone-500">Padu padan cerdas dari foto lemarimu</p>
+                        </div>
+                        <div class="bg-white border border-stone-200 px-3 py-1.5 rounded-full text-xs font-bold text-emerald-600 flex items-center gap-1 shadow-sm">
+                            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                            <span id="ai-match-score">95%</span>
+                        </div>
+                    </div>
+
+                    <!-- Occasion / Vibe Selector -->
+                    <div class="flex gap-2 overflow-x-auto no-scrollbar mt-3 pb-1">
+                        <button onclick="setOccasion(this, 'Kasual Santai')" class="occasion-btn bg-velora-accent text-white px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition">Kasual Santai</button>
+                        <button onclick="setOccasion(this, 'Kantor / Formal')" class="occasion-btn bg-white text-stone-600 border border-stone-200 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition">Kantor / Formal</button>
+                        <button onclick="setOccasion(this, 'Kencan Malam')" class="occasion-btn bg-white text-stone-600 border border-stone-200 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition">Kencan Malam</button>
+                        <button onclick="setOccasion(this, 'Hangout Weekend')" class="occasion-btn bg-white text-stone-600 border border-stone-200 px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition">Hangout Weekend</button>
+                    </div>
+                </header>
+
+                <!-- Interactive Outfit Canvas -->
+                <div class="px-5 mt-2">
+                    <div class="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-sm relative overflow-hidden">
+                        <!-- AI Scanning Overlay (Hidden by default) -->
+                        <div id="ai-loading-overlay" class="hidden absolute inset-0 bg-white/90 backdrop-blur-sm z-20 flex flex-col items-center justify-center p-6 text-center">
+                            <div class="w-14 h-14 rounded-full bg-velora-accentLight flex items-center justify-center mb-3 animate-pulse-ring">
+                                <i data-lucide="sparkles" class="w-7 h-7 text-velora-accent animate-spin"></i>
+                            </div>
+                            <p class="font-bold text-sm text-velora-900">AI Sedang Menyocokkan...</p>
+                            <p class="text-xs text-stone-500 mt-1">Menganalisis warna, tekstur, dan gaya dari lemarimu</p>
+                        </div>
+
+                        <!-- Slot 1: Atasan -->
+                        <div class="flex items-center justify-between bg-velora-50 rounded-2xl p-2.5 mb-2.5 border border-stone-100">
+                            <button onclick="cycleSlot('top', -1)" class="p-2 bg-white rounded-xl shadow-sm text-stone-600 hover:text-velora-900 active:scale-90 transition">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <div class="flex items-center gap-3 flex-1 px-3 overflow-hidden">
+                                <img id="slot-top-img" src="" class="w-16 h-16 rounded-xl object-cover bg-white border border-stone-200 shrink-0" alt="Atasan">
+                                <div class="overflow-hidden">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-velora-accent">Atasan</span>
+                                    <h4 id="slot-top-name" class="text-xs font-bold text-velora-900 truncate">Nama Atasan</h4>
+                                    <p id="slot-top-color" class="text-[11px] text-stone-500 truncate">Warna • Bahan</p>
+                                </div>
+                            </div>
+                            <button onclick="cycleSlot('top', 1)" class="p-2 bg-white rounded-xl shadow-sm text-stone-600 hover:text-velora-900 active:scale-90 transition">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Slot 2: Bawahan -->
+                        <div class="flex items-center justify-between bg-velora-50 rounded-2xl p-2.5 mb-2.5 border border-stone-100">
+                            <button onclick="cycleSlot('bottom', -1)" class="p-2 bg-white rounded-xl shadow-sm text-stone-600 hover:text-velora-900 active:scale-90 transition">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <div class="flex items-center gap-3 flex-1 px-3 overflow-hidden">
+                                <img id="slot-bottom-img" src="" class="w-16 h-16 rounded-xl object-cover bg-white border border-stone-200 shrink-0" alt="Bawahan">
+                                <div class="overflow-hidden">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-velora-accent">Bawahan</span>
+                                    <h4 id="slot-bottom-name" class="text-xs font-bold text-velora-900 truncate">Nama Bawahan</h4>
+                                    <p id="slot-bottom-color" class="text-[11px] text-stone-500 truncate">Warna • Bahan</p>
+                                </div>
+                            </div>
+                            <button onclick="cycleSlot('bottom', 1)" class="p-2 bg-white rounded-xl shadow-sm text-stone-600 hover:text-velora-900 active:scale-90 transition">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- Slot 3: Sepatu -->
+                        <div class="flex items-center justify-between bg-velora-50 rounded-2xl p-2.5 border border-stone-100">
+                            <button onclick="cycleSlot('shoes', -1)" class="p-2 bg-white rounded-xl shadow-sm text-stone-600 hover:text-velora-900 active:scale-90 transition">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            </button>
+                            <div class="flex items-center gap-3 flex-1 px-3 overflow-hidden">
+                                <img id="slot-shoes-img" src="" class="w-16 h-16 rounded-xl object-cover bg-white border border-stone-200 shrink-0" alt="Sepatu">
+                                <div class="overflow-hidden">
+                                    <span class="text-[10px] font-bold uppercase tracking-wider text-velora-accent">Alas Kaki</span>
+                                    <h4 id="slot-shoes-name" class="text-xs font-bold text-velora-900 truncate">Nama Sepatu</h4>
+                                    <p id="slot-shoes-color" class="text-[11px] text-stone-500 truncate">Warna • Gaya</p>
+                                </div>
+                            </div>
+                            <button onclick="cycleSlot('shoes', 1)" class="p-2 bg-white rounded-xl shadow-sm text-stone-600 hover:text-velora-900 active:scale-90 transition">
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <!-- AI Stylist Commentary Box -->
+                        <div class="mt-4 bg-velora-accentLight/70 border border-velora-accent/20 rounded-2xl p-3 flex gap-2.5 items-start">
+                            <i data-lucide="bot" class="w-5 h-5 text-velora-accent shrink-0 mt-0.5"></i>
+                            <p id="ai-stylist-note" class="text-xs text-velora-800 leading-relaxed">
+                                <strong class="font-semibold">Analisis AI:</strong> Perpaduan warna netral earth-tone memberikan kesan elegan dan rapi untuk acara <span class="underline">Kasual Santai</span>.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="grid grid-cols-2 gap-3 mt-4">
+                        <button onclick="generateAIMix()" class="bg-velora-900 text-white font-semibold text-xs py-3.5 rounded-2xl flex items-center justify-center gap-2 shadow-md active:scale-95 transition">
+                            <i data-lucide="wand-2" class="w-4 h-4 text-velora-accent"></i>
+                            <span>Acak Otomatis AI</span>
+                        </button>
+                        <button onclick="showToast('Outfit disimpan ke koleksi Lookbook!')" class="bg-white border border-stone-300 text-velora-900 font-semibold text-xs py-3.5 rounded-2xl flex items-center justify-center gap-2 active:scale-95 transition">
+                            <i data-lucide="heart" class="w-4 h-4 text-rose-500"></i>
+                            <span>Simpan Look</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- HALAMAN 4: MITRA TOKO FASHION (PARTNERS)   -->
+            <!-- ========================================== -->
+            <section id="page-mitra" class="page-section hidden">
+                <header class="px-5 pt-4 pb-3 sticky top-0 bg-velora-50/90 backdrop-blur-md z-10">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h1 class="font-serif text-2xl font-bold text-velora-900">Mitra VELORA</h1>
+                            <p class="text-xs text-stone-500">Belanja item yang cocok dengan lemarimu</p>
+                        </div>
+                        <button onclick="showToast('Keranjang belanja: ' + cartCount + ' item')" class="p-2.5 bg-white border border-stone-200 rounded-full shadow-sm relative active:scale-95 transition">
+                            <i data-lucide="shopping-bag" class="w-4 h-4 text-velora-900"></i>
+                            <span id="cart-badge" class="hidden absolute -top-1 -right-1 bg-velora-accent text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">0</span>
+                        </button>
+                    </div>
+
+                    <!-- Search Bar -->
+                    <div class="mt-3 relative">
+                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" placeholder="Cari brand atau item pelengkap..." class="w-full bg-white border border-stone-200 rounded-2xl pl-10 pr-4 py-2.5 text-xs focus:outline-none focus:border-velora-accent">
+                    </div>
+                </header>
+
+                <!-- Official Partner Brands -->
+                <div class="px-5 mt-2">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-stone-400 mb-2.5">Brand Mitra Resmi</h3>
+                    <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+                        <div class="flex flex-col items-center gap-1.5 min-w-[68px]">
+                            <div class="w-14 h-14 rounded-2xl bg-velora-900 text-white font-serif font-bold text-sm flex items-center justify-center shadow-sm">ZARA</div>
+                            <span class="text-[11px] font-medium text-velora-800">ZARA</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5 min-w-[68px]">
+                            <div class="w-14 h-14 rounded-2xl bg-rose-700 text-white font-bold text-sm flex items-center justify-center shadow-sm">UNIQLO</div>
+                            <span class="text-[11px] font-medium text-velora-800">Uniqlo</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5 min-w-[68px]">
+                            <div class="w-14 h-14 rounded-2xl bg-stone-800 text-white font-serif font-bold text-xs flex items-center justify-center shadow-sm">H&M</div>
+                            <span class="text-[11px] font-medium text-velora-800">H&M</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5 min-w-[68px]">
+                            <div class="w-14 h-14 rounded-2xl bg-amber-800 text-white font-serif font-bold text-xs flex items-center justify-center shadow-sm">MANGO</div>
+                            <span class="text-[11px] font-medium text-velora-800">Mango</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1.5 min-w-[68px]">
+                            <div class="w-14 h-14 rounded-2xl bg-emerald-900 text-white font-serif font-bold text-[10px] text-center leading-tight flex items-center justify-center shadow-sm">LOCAL<br>PRIDE</div>
+                            <span class="text-[11px] font-medium text-velora-800">Erigo</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Smart AI Shopping Recommendations -->
+                <div class="px-5 mt-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-velora-accent"></i>
+                            <h3 class="font-bold text-sm text-velora-900">AI Smart Match Store</h3>
+                        </div>
+                        <span class="text-[11px] text-stone-500">Berdasarkan lemarimu</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3.5">
+                        <!-- Product 1 -->
+                        <div class="bg-white rounded-2xl p-2.5 border border-stone-100 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="relative">
+                                    <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x220/f3f0ec/181614?text=Blazer'" class="w-full h-36 object-cover rounded-xl" alt="Blazer">
+                                    <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">96% Match</span>
+                                </div>
+                                <p class="text-[10px] text-stone-400 font-semibold mt-2 uppercase">ZARA</p>
+                                <h4 class="text-xs font-bold text-velora-900 line-clamp-1">Structured Linen Blazer</h4>
+                                <p class="text-xs font-bold text-velora-accent mt-0.5">Rp 699.000</p>
+                            </div>
+                            <button onclick="addToCart('Structured Linen Blazer')" class="w-full mt-2.5 bg-velora-900 text-white text-[11px] font-semibold py-2 rounded-xl active:scale-95 transition">+ Keranjang</button>
+                        </div>
+
+                        <!-- Product 2 -->
+                        <div class="bg-white rounded-2xl p-2.5 border border-stone-100 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="relative">
+                                    <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x220/f3f0ec/181614?text=Tas'" class="w-full h-36 object-cover rounded-xl" alt="Tas">
+                                    <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">94% Match</span>
+                                </div>
+                                <p class="text-[10px] text-stone-400 font-semibold mt-2 uppercase">CHARLES & KEITH</p>
+                                <h4 class="text-xs font-bold text-velora-900 line-clamp-1">Saddle Crossbody Bag</h4>
+                                <p class="text-xs font-bold text-velora-accent mt-0.5">Rp 849.000</p>
+                            </div>
+                            <button onclick="addToCart('Saddle Crossbody Bag')" class="w-full mt-2.5 bg-velora-900 text-white text-[11px] font-semibold py-2 rounded-xl active:scale-95 transition">+ Keranjang</button>
+                        </div>
+
+                        <!-- Product 3 -->
+                        <div class="bg-white rounded-2xl p-2.5 border border-stone-100 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="relative">
+                                    <img src="https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x220/f3f0ec/181614?text=Kaos'" class="w-full h-36 object-cover rounded-xl" alt="Kaos">
+                                    <span class="absolute top-2 left-2 bg-amber-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">90% Match</span>
+                                </div>
+                                <p class="text-[10px] text-stone-400 font-semibold mt-2 uppercase">UNIQLO</p>
+                                <h4 class="text-xs font-bold text-velora-900 line-clamp-1">AIRism Oversized Tee</h4>
+                                <p class="text-xs font-bold text-velora-accent mt-0.5">Rp 199.000</p>
+                            </div>
+                            <button onclick="addToCart('AIRism Oversized Tee')" class="w-full mt-2.5 bg-velora-900 text-white text-[11px] font-semibold py-2 rounded-xl active:scale-95 transition">+ Keranjang</button>
+                        </div>
+
+                        <!-- Product 4 -->
+                        <div class="bg-white rounded-2xl p-2.5 border border-stone-100 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <div class="relative">
+                                    <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=300&q=80" onerror="this.src='https://placehold.co/200x220/f3f0ec/181614?text=Jaket'" class="w-full h-36 object-cover rounded-xl" alt="Jaket">
+                                    <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[9px] font-bold px-2 py-0.5 rounded-full">92% Match</span>
+                                </div>
+                                <p class="text-[10px] text-stone-400 font-semibold mt-2 uppercase">MANGO</p>
+                                <h4 class="text-xs font-bold text-velora-900 line-clamp-1">Biker Faux Leather Jacket</h4>
+                                <p class="text-xs font-bold text-velora-accent mt-0.5">Rp 999.000</p>
+                            </div>
+                            <button onclick="addToCart('Biker Faux Leather Jacket')" class="w-full mt-2.5 bg-velora-900 text-white text-[11px] font-semibold py-2 rounded-xl active:scale-95 transition">+ Keranjang</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- HALAMAN 5: PROFIL PENGGUNA                 -->
+            <!-- ========================================== -->
+            <section id="page-profil" class="page-section hidden">
+                <header class="px-5 pt-4 pb-3 flex items-center justify-between sticky top-0 bg-velora-50/90 backdrop-blur-md z-10">
+                    <div>
+                        <h1 class="font-serif text-2xl font-bold text-velora-900">Profil Saya</h1>
+                        <p class="text-xs text-stone-500">Kelola akun dan preferensi gaya</p>
+                    </div>
+                    <button onclick="switchTab('beranda')" class="p-2 bg-white border border-stone-200 rounded-full text-velora-800 shadow-sm active:scale-95 transition">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </header>
+
+                <!-- User Info Card -->
+                <div class="px-5 mt-2">
+                    <div class="bg-velora-900 text-white rounded-3xl p-5 flex items-center gap-4 shadow-lg">
+                        <div class="w-16 h-16 rounded-full bg-velora-accent text-white font-serif text-2xl font-bold flex items-center justify-center shrink-0 border-2 border-white/20" id="profile-avatar">
+                            AP
+                        </div>
+                        <div class="overflow-hidden">
+                            <h2 id="profile-name" class="font-serif text-lg font-bold truncate">Alya Putri</h2>
+                            <p id="profile-email" class="text-xs text-stone-300 truncate">alya.putri@velora.id</p>
+                            <span class="inline-flex items-center gap-1 mt-1.5 bg-white/15 text-velora-accentLight text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
+                                <i data-lucide="sparkles" class="w-3 h-3 text-velora-accent"></i> Member VELORA
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Menu List -->
+                <div class="px-5 mt-5 space-y-2.5">
+                    <div class="bg-white rounded-2xl border border-stone-100 shadow-sm divide-y divide-stone-100">
+                        <button onclick="switchTab('lemari')" class="w-full p-4 flex items-center justify-between text-left active:bg-stone-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-velora-accentLight text-velora-accent flex items-center justify-center">
+                                    <i data-lucide="shirt" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-velora-900">Koleksi Lemari Digital</h4>
+                                    <p class="text-[11px] text-stone-500"><span id="profile-total-items">9</span> item tersimpan</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400"></i>
+                        </button>
+                        <button onclick="showToast('Preferensi gaya: Smart Casual & Earth-tone')" class="w-full p-4 flex items-center justify-between text-left active:bg-stone-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-stone-100 text-velora-800 flex items-center justify-center">
+                                    <i data-lucide="palette" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-velora-900">Preferensi Gaya AI</h4>
+                                    <p class="text-[11px] text-stone-500">Smart Casual, Earth-tone</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400"></i>
+                        </button>
+                        <button onclick="showToast('Pengaturan notifikasi aktif')" class="w-full p-4 flex items-center justify-between text-left active:bg-stone-50 transition">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-stone-100 text-velora-800 flex items-center justify-center">
+                                    <i data-lucide="settings" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-xs font-bold text-velora-900">Pengaturan Akun</h4>
+                                    <p class="text-[11px] text-stone-500">Notifikasi, privasi, dan bahasa</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-4 h-4 text-stone-400"></i>
+                        </button>
+                    </div>
+
+                    <!-- Logout Button -->
+                    <button onclick="handleLogout()" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-xs py-3.5 rounded-2xl flex items-center justify-center gap-2 transition active:scale-[0.98] mt-4">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Keluar dari Akun</span>
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================== -->
+        <!-- BOTTOM NAVIGATION BAR                      -->
+        <!-- ========================================== -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-stone-200 px-4 py-2.5 pb-5 sm:pb-3 flex justify-around items-center z-30">
+            <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn flex flex-col items-center gap-1 text-velora-accent transition">
+                <i data-lucide="home" class="w-5 h-5"></i>
+                <span class="text-[10px] font-semibold">Beranda</span>
+            </button>
+            <button onclick="switchTab('lemari')" id="nav-lemari" class="nav-btn flex flex-col items-center gap-1 text-stone-400 hover:text-velora-900 transition">
+                <i data-lucide="shirt" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Lemari</span>
+            </button>
+            <!-- Center Floating Camera Button -->
+            <button onclick="openUploadModal()" class="-mt-7 w-13 h-13 p-3.5 bg-velora-900 text-white rounded-full shadow-lg border-4 border-velora-50 flex items-center justify-center active:scale-90 transition">
+                <i data-lucide="camera" class="w-5 h-5 text-velora-accent"></i>
+            </button>
+            <button onclick="switchTab('mixmatch')" id="nav-mixmatch" class="nav-btn flex flex-col items-center gap-1 text-stone-400 hover:text-velora-900 transition">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">AI Studio</span>
+            </button>
+            <button onclick="switchTab('mitra')" id="nav-mitra" class="nav-btn flex flex-col items-center gap-1 text-stone-400 hover:text-velora-900 transition">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                <span class="text-[10px] font-medium">Mitra</span>
+            </button>
+        </nav>
+
+        <!-- ========================================== -->
+        <!-- MODAL: UPLOAD & AI SCAN PAKAIAN BARU       -->
+        <!-- ========================================== -->
+        <div id="upload-modal" class="hidden absolute inset-0 bg-stone-900/60 backdrop-blur-sm z-40 flex items-end sm:items-center justify-center">
+            <div class="bg-white w-full sm:w-[92%] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl transform transition-transform">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-serif text-lg font-bold text-velora-900">Pindai Pakaian Baru</h3>
+                    <button onclick="closeUploadModal()" class="p-1.5 bg-stone-100 rounded-full text-stone-500 hover:text-velora-900">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Scan Preview Area -->
+                <div class="relative h-48 bg-velora-50 border-2 border-dashed border-stone-300 rounded-2xl overflow-hidden flex flex-col items-center justify-center mb-4">
+                    <img id="upload-preview-img" src="" class="hidden w-full h-full object-cover" alt="Preview">
+                    <!-- Video element for live camera preview (Desktop/Browser fallback) -->
+                    <video id="camera-stream" autoplay playsinline class="hidden w-full h-full object-cover"></video>
+                    <canvas id="camera-canvas" class="hidden"></canvas>
+
+                    <div id="upload-placeholder" class="text-center p-4">
+                        <i data-lucide="image-plus" class="w-8 h-8 text-velora-accent mx-auto mb-2"></i>
+                        <p class="text-xs font-semibold text-velora-900">Gunakan Kamera atau Pilih dari Galeri</p>
+                        <p class="text-[11px] text-stone-500 mt-0.5">AI otomatis menghapus latar & mendeteksi warna</p>
+                    </div>
+                    <!-- Shutter button when live camera is active -->
+                    <button id="btn-capture-photo" onclick="captureFromCamera()" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-white text-velora-900 px-4 py-1.5 rounded-full text-xs font-bold shadow-lg border border-stone-200 flex items-center gap-1.5 active:scale-95 transition z-10">
+                        <i data-lucide="aperture" class="w-4 h-4 text-velora-accent"></i>
+                        <span>Jepret Foto</span>
+                    </button>
+                    <!-- Animated Scan Line -->
+                    <div id="scan-line" class="hidden absolute left-0 right-0 h-1 bg-velora-accent shadow-[0_0_12px_#c87d55] scan-effect pointer-events-none"></div>
+                </div>
+
+                <!-- Source Selection Buttons: Kamera & Galeri -->
+                <div class="grid grid-cols-2 gap-2.5 mb-3">
+                    <button type="button" onclick="triggerCamera()" class="bg-velora-900 text-white text-xs font-semibold py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+                        <i data-lucide="camera" class="w-4 h-4 text-velora-accent"></i>
+                        <span>Buka Kamera</span>
+                    </button>
+                    <label class="bg-stone-100 text-velora-900 text-xs font-semibold py-2.5 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer border border-stone-200 active:scale-95 transition">
+                        <i data-lucide="image" class="w-4 h-4 text-velora-accent"></i>
+                        <span>Dari Galeri</span>
+                        <input id="input-gallery" type="file" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+                    </label>
+                    <!-- Hidden native camera input for mobile devices -->
+                    <input id="input-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event)">
+                </div>
+
+                <!-- Form Inputs -->
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-stone-600 mb-1">Nama Item</label>
+                        <input id="new-item-name" type="text" placeholder="Contoh: Kemeja Flanel Merah" class="w-full bg-velora-50 border border-stone-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-velora-accent">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-stone-600 mb-1">Kategori</label>
+                            <select id="new-item-category" class="w-full bg-velora-50 border border-stone-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-velora-accent">
+                                <option value="atasan">Atasan</option>
+                                <option value="bawahan">Bawahan</option>
+                                <option value="sepatu">Sepatu</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-stone-600 mb-1">Warna Dominan</label>
+                            <input id="new-item-color" type="text" placeholder="Contoh: Putih Tulang" class="w-full bg-velora-50 border border-stone-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-velora-accent">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex gap-2.5 mt-5">
+                    <button type="button" onclick="closeUploadModal()" class="flex-1 bg-stone-100 text-velora-900 text-xs font-semibold py-3 rounded-xl flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <span>Batal</span>
+                    </button>
+                    <button onclick="saveNewItem()" class="flex-[2] bg-velora-accent text-white text-xs font-semibold py-3 rounded-xl flex items-center justify-center gap-1.5 shadow-md active:scale-95 transition">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i>
+                        <span>Pindai & Simpan</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC                           -->
+    <!-- ========================================== -->
+    <script>
+        // Mock Data for Digital Wardrobe
+        const wardrobeItems = [
+            { id: 1, name: 'Kemeja Linen Putih', category: 'atasan', color: 'Putih • Katun', img: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=300&q=80' },
+            { id: 2, name: 'Blouse Satin Krem', category: 'atasan', color: 'Krem • Satin', img: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=300&q=80' },
+            { id: 3, name: 'Knit Sweater Coklat', category: 'atasan', color: 'Coklat • Rajut', img: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=300&q=80' },
+            { id: 4, name: 'Celana Kulot Krem', category: 'bawahan', color: 'Krem • Linen', img: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=300&q=80' },
+            { id: 5, name: 'High-Waist Denim', category: 'bawahan', color: 'Biru • Jeans', img: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=300&q=80' },
+            { id: 6, name: 'Rok Plisket Hitam', category: 'bawahan', color: 'Hitam • Pleats', img: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=300&q=80' },
+            { id: 7, name: 'Mules Kulit Coklat', category: 'sepatu', color: 'Coklat • Kasual', img: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=300&q=80' },
+            { id: 8, name: 'Sneakers Putih Klasik', category: 'sepatu', color: 'Putih • Sporty', img: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=300&q=80' },
+            { id: 9, name: 'Loafers Hitam Elegan', category: 'sepatu', color: 'Hitam • Formal', img: 'https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&w=300&q=80' }
+        ];
+
+        // AI Mix & Match State
+        let currentOccasion = 'Kasual Santai';
+        let slotIndices = { top: 0, bottom: 0, shoes: 0 };
+        let cartCount = 0;
+        let uploadedImageUrl = '';
+        let currentUser = null;
+
+        // Login Handler
+        function handleLogin(event) {
+            event.preventDefault();
+            const nameInput = document.getElementById('login-name').value.trim();
+            const emailInput = document.getElementById('login-email').value.trim();
+            const passwordInput = document.getElementById('login-password').value.trim();
+
+            if (!emailInput || !passwordInput) {
+                showToast('Mohon lengkapi email dan kata sandi!');
+                return;
+            }
+
+            const displayName = nameInput || emailInput.split('@')[0];
+            currentUser = { name: displayName, email: emailInput };
+
+            // Update UI with user data
+            const firstName = displayName.split(' ')[0];
+            const initials = displayName
+                .split(' ')
+                .map(n => n[0])
+                .join('')
+                .substring(0, 2)
+                .toUpperCase();
+
+            document.getElementById('home-greeting').textContent = `Selamat Pagi, ${firstName} ✨`;
+            document.getElementById('profile-name').textContent = displayName;
+            document.getElementById('profile-email').textContent = emailInput;
+            document.getElementById('profile-avatar').textContent = initials || 'VL';
+
+            // Hide login screen
+            document.getElementById('auth-screen').classList.add('hidden');
+            showToast(`Selamat datang di VELORA, ${firstName}!`);
+        }
+
+        // Logout Handler
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('auth-screen').classList.remove('hidden');
+            switchTab('beranda');
+            showToast('Kamu telah keluar dari akun.');
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderWardrobe('semua');
+            updateMixMatchUI();
+            updateCounts();
+        });
+
+        // Navigation Tab Switching
+        function switchTab(tabId) {
+            // Hide all pages
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.add('hidden'));
+            // Show selected page
+            document.getElementById(`page-${tabId}`).classList.remove('hidden');
+
+            // Update active nav icon style
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-velora-accent');
+                btn.classList.add('text-stone-400');
+            });
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-stone-400');
+                activeBtn.classList.add('text-velora-accent');
+            }
+
+            // Scroll back to top smoothly
+            document.getElementById('app-content').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Toast Notification Function (Replaces alert)
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-[-10px]');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        // Update Total Counts
+        function updateCounts() {
+            const total = wardrobeItems.length;
+            document.getElementById('home-total-items').textContent = total;
+            document.getElementById('count-semua').textContent = total;
+            const profileTotal = document.getElementById('profile-total-items');
+            if (profileTotal) profileTotal.textContent = total;
+        }
+
+        // Render Wardrobe Grid
+        function renderWardrobe(category) {
+            const grid = document.getElementById('wardrobe-grid');
+            const filtered = category === 'semua'
+                ? wardrobeItems
+                : wardrobeItems.filter(item => item.category === category);
+
+            grid.innerHTML = filtered.map(item => `
+                <div class="bg-white rounded-2xl p-2.5 border border-stone-100 shadow-sm">
+                    <div class="relative">
+                        <img src="${item.img}" onerror="this.src='https://placehold.co/200x200/f3f0ec/181614?text=VELORA'" class="w-full h-32 object-cover rounded-xl bg-stone-100" alt="${item.name}">
+                        <span class="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-velora-900 text-[9px] font-bold px-2 py-0.5 rounded-full capitalize">${item.category}</span>
+                    </div>
+                    <h4 class="text-xs font-bold text-velora-900 mt-2 truncate">${item.name}</h4>
+                    <p class="text-[11px] text-stone-500 truncate">${item.color}</p>
+                </div>
+            `).join('');
+        }
+
+        // Filter Wardrobe Handler
+        function filterWardrobe(category) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('bg-velora-900', 'text-white');
+                btn.classList.add('bg-white', 'text-stone-600', 'border', 'border-stone-200');
+            });
+            const activeBtn = document.querySelector(`.filter-btn[data-cat="${category}"]`);
+            if (activeBtn) {
+                activeBtn.classList.remove('bg-white', 'text-stone-600', 'border', 'border-stone-200');
+                activeBtn.classList.add('bg-velora-900', 'text-white');
+            }
+            renderWardrobe(category);
+        }
+
+        // Helper to get items by slot type
+        function getSlotItems(slot) {
+            const catMap = { top: 'atasan', bottom: 'bawahan', shoes: 'sepatu' };
+            return wardrobeItems.filter(item => item.category === catMap[slot]);
+        }
+
+        // Update Mix & Match UI
+        function updateMixMatchUI() {
+            const tops = getSlotItems('top');
+            const bottoms = getSlotItems('bottom');
+            const shoes = getSlotItems('shoes');
+
+            if (tops.length > 0) {
+                const t = tops[slotIndices.top % tops.length];
+                document.getElementById('slot-top-img').src = t.img;
+                document.getElementById('slot-top-name').textContent = t.name;
+                document.getElementById('slot-top-color').textContent = t.color;
+            }
+            if (bottoms.length > 0) {
+                const b = bottoms[slotIndices.bottom % bottoms.length];
+                document.getElementById('slot-bottom-img').src = b.img;
+                document.getElementById('slot-bottom-name').textContent = b.name;
+                document.getElementById('slot-bottom-color').textContent = b.color;
+            }
+            if (shoes.length > 0) {
+                const s = shoes[slotIndices.shoes % shoes.length];
+                document.getElementById('slot-shoes-img').src = s.img;
+                document.getElementById('slot-shoes-name').textContent = s.name;
+                document.getElementById('slot-shoes-color').textContent = s.color;
+            }
+
+            // Generate dynamic match score & note
+            const scores = [91, 93, 95, 96, 98];
+            const score = scores[(slotIndices.top + slotIndices.bottom + slotIndices.shoes) % scores.length];
+            document.getElementById('ai-match-score').textContent = `${score}%`;
+            document.getElementById('ai-stylist-note').innerHTML = `<strong class="font-semibold">Analisis AI:</strong> Kombinasi ini memiliki harmoni warna yang seimbang dan sangat pas untuk acara <span class="underline">${currentOccasion}</span>.`;
+        }
+
+        // Cycle Slot Items Left/Right
+        function cycleSlot(slot, dir) {
+            const items = getSlotItems(slot);
+            if (items.length === 0) return;
+            slotIndices[slot] = (slotIndices[slot] + dir + items.length) % items.length;
+            updateMixMatchUI();
+        }
+
+        // Set Occasion Vibe
+        function setOccasion(btn, occasion) {
+            currentOccasion = occasion;
+            document.querySelectorAll('.occasion-btn').forEach(b => {
+                b.classList.remove('bg-velora-accent', 'text-white', 'font-semibold');
+                b.classList.add('bg-white', 'text-stone-600', 'border', 'border-stone-200', 'font-medium');
+            });
+            btn.classList.remove('bg-white', 'text-stone-600', 'border', 'border-stone-200', 'font-medium');
+            btn.classList.add('bg-velora-accent', 'text-white', 'font-semibold');
+            generateAIMix();
+        }
+
+        // AI Auto Randomizer with Loading Animation
+        function generateAIMix() {
+            const overlay = document.getElementById('ai-loading-overlay');
+            overlay.classList.remove('hidden');
+
+            setTimeout(() => {
+                const tops = getSlotItems('top');
+                const bottoms = getSlotItems('bottom');
+                const shoes = getSlotItems('shoes');
+
+                slotIndices.top = Math.floor(Math.random() * tops.length);
+                slotIndices.bottom = Math.floor(Math.random() * bottoms.length);
+                slotIndices.shoes = Math.floor(Math.random() * shoes.length);
+
+                updateMixMatchUI();
+                overlay.classList.add('hidden');
+                showToast(`Outfit baru untuk ${currentOccasion} siap!`);
+            }, 900);
+        }
+
+        // Cart Handler
+        function addToCart(productName) {
+            cartCount++;
+            const badge = document.getElementById('cart-badge');
+            badge.textContent = cartCount;
+            badge.classList.remove('hidden');
+            showToast(`${productName} ditambahkan ke keranjang!`);
+        }
+
+        // Upload Modal Handlers
+        let activeMediaStream = null;
+
+        function openUploadModal() {
+            document.getElementById('upload-modal').classList.remove('hidden');
+        }
+
+        function stopCameraStream() {
+            if (activeMediaStream) {
+                activeMediaStream.getTracks().forEach(track => track.stop());
+                activeMediaStream = null;
+            }
+            const video = document.getElementById('camera-stream');
+            if (video) {
+                video.classList.add('hidden');
+                video.srcObject = null;
+            }
+            const btnCapture = document.getElementById('btn-capture-photo');
+            if (btnCapture) btnCapture.classList.add('hidden');
+        }
+
+        function closeUploadModal() {
+            stopCameraStream();
+            document.getElementById('upload-modal').classList.add('hidden');
+            document.getElementById('scan-line').classList.add('hidden');
+        }
+
+        // Open device camera (Live stream if supported, otherwise native camera input)
+        async function triggerCamera() {
+            stopCameraStream();
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: 'environment' }
+                    });
+                    activeMediaStream = stream;
+                    const video = document.getElementById('camera-stream');
+                    video.srcObject = stream;
+                    video.classList.remove('hidden');
+                    document.getElementById('upload-preview-img').classList.add('hidden');
+                    document.getElementById('upload-placeholder').classList.add('hidden');
+                    document.getElementById('scan-line').classList.add('hidden');
+                    document.getElementById('btn-capture-photo').classList.remove('hidden');
+                    lucide.createIcons();
+                } catch (err) {
+                    // Fallback to native file input with capture="environment"
+                    document.getElementById('input-camera').click();
+                }
+            } else {
+                document.getElementById('input-camera').click();
+            }
+        }
+
+        // Capture frame from live camera video stream
+        function captureFromCamera() {
+            const video = document.getElementById('camera-stream');
+            const canvas = document.getElementById('camera-canvas');
+            if (!video || !activeMediaStream) return;
+
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            uploadedImageUrl = canvas.toDataURL('image/jpeg', 0.9);
+            stopCameraStream();
+
+            const img = document.getElementById('upload-preview-img');
+            img.src = uploadedImageUrl;
+            img.classList.remove('hidden');
+            document.getElementById('upload-placeholder').classList.add('hidden');
+            document.getElementById('scan-line').classList.remove('hidden');
+            showToast('Foto berhasil diambil! AI sedang memindai...');
+        }
+
+        function handleFileSelect(event) {
+            stopCameraStream();
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedImageUrl = e.target.result;
+                const img = document.getElementById('upload-preview-img');
+                img.src = uploadedImageUrl;
+                img.classList.remove('hidden');
+                document.getElementById('upload-placeholder').classList.add('hidden');
+                document.getElementById('scan-line').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+            // Reset input so user can re-select the same file if needed
+            event.target.value = '';
+        }
+
+        function saveNewItem() {
+            const nameInput = document.getElementById('new-item-name').value.trim();
+            const catInput = document.getElementById('new-item-category').value;
+            const colorInput = document.getElementById('new-item-color').value.trim() || 'Netral • Katun';
+
+            if (!nameInput) {
+                showToast('Mohon masukkan nama item pakaian terlebih dahulu!');
+                return;
+            }
+
+            const newItem = {
+                id: Date.now(),
+                name: nameInput,
+                category: catInput,
+                color: colorInput,
+                img: uploadedImageUrl || 'https://placehold.co/200x200/f3f0ec/181614?text=' + encodeURIComponent(nameInput)
+            };
+
+            wardrobeItems.unshift(newItem);
+            updateCounts();
+            renderWardrobe('semua');
+            updateMixMatchUI();
+
+            // Reset modal
+            document.getElementById('new-item-name').value = '';
+            document.getElementById('new-item-color').value = '';
+            uploadedImageUrl = '';
+            document.getElementById('upload-preview-img').classList.add('hidden');
+            document.getElementById('upload-placeholder').classList.remove('hidden');
+            closeUploadModal();
+
+            showToast(`"${nameInput}" berhasil dipindai & disimpan!`);
+            switchTab('lemari');
+        }
+    </script>
+</body>
+</html>
